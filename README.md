@@ -1,159 +1,103 @@
-# Network Security Package: System Monitoring Client-Server
+# Spyware Simulation
 
-## Overview
+**Offensive Cyber Security Project**
 
-This project implements a Python-based client-server application for system resource monitoring and remote data collection over a TCP connection.
+An educational Python project that demonstrates selected spyware behaviors through a client-server architecture. It combines local system-resource monitoring with a demonstration of keyboard-event collection and network transmission to illustrate the privacy and security risks associated with monitoring software.
 
-The client collects system performance information, displays it in the terminal, and saves monitoring reports locally. The server accepts client connections, receives transmitted data, and stores received data in log files associated with client IP addresses.
+The project is intended strictly for authorized cybersecurity education and controlled laboratory environments using test systems and non-sensitive input.
+
+## Project Objectives
+
+- Understand the client-server architecture used by monitoring software.
+- Explore real-time system-resource monitoring using Python.
+- Demonstrate how keyboard-event collection can expose sensitive information.
+- Study TCP socket communication and multithreaded server design.
+- Understand the importance of consent, endpoint security and network monitoring.
 
 ## Features
 
-### Client (`client.py`)
+### Client
 
-- **CPU Monitoring:** Displays overall CPU utilization and per-core usage.
-- **Memory Monitoring:** Reports memory utilization, used memory, and total memory.
-- **Disk Monitoring:** Displays disk partitions and their usage percentages.
-- **Process Monitoring:** Lists up to five processes with the highest reported CPU usage.
-- **Sensor Monitoring:** Displays battery percentage and charging status when supported.
-- **Periodic Updates:** Refreshes monitoring information at a configurable interval.
-- **Local Reports:** Saves collected system information to a user-specified file.
-- **TCP Communication:** Connects to the server using TCP port `5000`.
-- **Keyboard Event Transmission:** Sends keyboard key names to the server while the client is running. This feature must only be used with informed consent in an authorized test environment.
+- Real-time CPU utilization and per-core usage monitoring.
+- RAM utilization and total memory information.
+- Disk partition utilization monitoring.
+- Display of the five processes with the highest reported CPU usage.
+- Battery status and charging information, where supported.
+- Menu-driven command-line interface for selecting monitoring options.
+- Configurable refresh interval and timestamped local system reports.
+- Keyboard-event collection demonstration for authorized laboratory analysis.
 
-### Server (`server.py`)
+### Server
 
-- **TCP Server:** Listens for incoming connections on port `5000`.
-- **Client Tracking:** Tracks connected clients by their IP addresses.
-- **Data Logging:** Stores received data in text files named after client IP addresses.
-- **Session Logging:** Records session start timestamps.
-- **Client Monitoring:** Provides a terminal interface for selecting a connected client to monitor.
-- **Concurrent Connections:** Uses Python threads to handle client connections.
-- **Log Storage:** Saves received data in a user-configured directory.
+- TCP-based client-server communication.
+- Multithreaded handling of multiple client connections.
+- IP-based identification of connected clients.
+- Interactive selection of a connected client for observation.
+- Separate, timestamped session logs for received keyboard-event data.
+- Connection tracking and cleanup.
 
-## Technology Stack
+## Technologies Used
 
-- **Language:** Python
-- **Networking:** TCP sockets
-- **Concurrency:** Python threading
-- **System Monitoring:** `psutil`
-- **Keyboard Events:** `keyboard`
-- **File Handling:** Python standard library
-- **Operating Systems:** Intended for systems supported by the required Python libraries; platform-specific features may vary.
+| Technology | Purpose |
+| --- | --- |
+| Python | Core programming language |
+| socket | TCP network communication |
+| psutil | System-resource and process monitoring |
+| keyboard | Keyboard-event demonstration |
+| threading | Concurrent client handling |
+| os | Operating-system and file operations |
+| time | Timestamps and monitoring intervals |
 
-## Project Structure
-
-```text
-Network-Security-Package/
-├── client.py
-├── server.py
-└── README.md
-```
-
-## Prerequisites
-
-Install Python 3 and the required third-party packages on the machine running the client.
-
-```bash
-python -m pip install psutil keyboard
-```
-
-The server uses Python standard-library modules and does not require these third-party packages for its own code.
-
-## Configuration
-
-The server uses the following network settings:
-
-```python
-HOST = "0.0.0.0"
-PORT = 5000
-```
-
-The client must connect to the server's reachable IP address on port `5000`. Configure the client host accordingly before running it. The server and client must be able to communicate over the network, and the server firewall must permit the required TCP traffic.
-
-## How to Run
-
-### 1. Start the server
-
-On the machine designated as the server:
-
-```bash
-python server.py
-```
-
-When prompted:
-
-1. Enter the directory where client logs should be stored.
-2. Enter the monitoring interval in seconds.
-
-The server then starts listening for client connections.
-
-### 2. Start the client
-
-On the client machine:
-
-```bash
-python client.py
-```
-
-The client prompts the user to:
-
-1. Select monitoring categories:
-   - `1` for CPU
-   - `2` for Memory
-   - `3` for Disk
-   - `4` for Processes
-   - `5` for Sensors
-2. Enter the update interval in seconds.
-3. Enter the full path and filename for the local monitoring report.
-
-The client displays the selected monitoring information and saves it to the specified report file.
-
-### 3. Monitor connected clients
-
-When a client connects, the server records the received data in a log file named using the client's IP address, such as:
+## System Architecture
 
 ```text
-logs/
-├── 192.168.1.10.txt
-└── 192.168.1.11.txt
++---------------------------+        +---------------------------+
+|          Client           |        |          Server           |
+|---------------------------|        |---------------------------|
+| System-resource monitor   |        | Connection management     |
+| Command-line interface    |        | Multithreaded handling    |
+| Keyboard-event demo       |------->| Event observation         |
+| Local system report       |  TCP   | Session logs              |
++---------------------------+        +---------------------------+
 ```
 
-The server's monitoring thread periodically displays connected client IP addresses and allows the operator to select a client for terminal output.
+The client displays system-resource statistics locally and writes them to a user-selected report file. Keyboard-event data is handled separately through the TCP connection. The server receives this event data and maintains session logs for connected clients. System-resource statistics are not transmitted to the server in the supplied implementation.
 
-## Output and Logs
+## Project Components
 
-The application produces two kinds of output:
+| Component | Description |
+| --- | --- |
+| Client program | Menu-driven system monitoring and keyboard-event demonstration. |
+| Server program | Connection management, event observation and session logging. |
+| System reports | Timestamped resource-utilization information stored locally. |
+| Session logs | Per-client records of received event data. |
 
-- **Client report:** A local text file containing timestamped system monitoring information.
-- **Server log:** A text file per client IP address containing received data and session markers.
+The project was also packaged into separate client and server executables, as described in the project overview. The packaging tool and build configuration are not included in the supplied source.
 
-## Security Considerations
+## Current Limitations
 
-- Run the application only on systems and networks for which you have authorization.
-- Obtain informed consent before collecting system information or transmitting keyboard events.
-- Do not use keyboard event collection to capture passwords, private messages, or other sensitive input.
-- The application uses raw TCP sockets and does not implement transport encryption or client authentication.
-- Restrict access to port `5000` using firewall rules and use an isolated test network where appropriate.
-- Validate client input and implement secure connection handling before deploying beyond a controlled lab.
-- Log files may contain sensitive information and should have appropriate access permissions.
+- The supplied client contains an invalid `socket.gethostname("localhost")` call, which prevents it from starting as written.
+- The TCP communication does not implement authentication or encryption.
+- TCP message boundaries are not explicitly defined, so a received chunk may contain multiple events or part of an event.
+- Client tracking is based on IP addresses rather than unique authenticated identities.
+- The client does not explicitly unregister its keyboard hook or close its socket during normal cleanup.
+- System metrics and keyboard-library compatibility may vary across operating systems.
+- The interface is command-line based rather than a graphical dashboard.
 
-## Limitations
+## Defensive Security Perspective
 
-- The server uses client IP addresses as log filenames, so multiple sessions from the same IP share a log file.
-- The implementation does not provide encrypted communication or authenticated clients.
-- Sensor availability depends on the operating system and hardware.
-- Keyboard monitoring and some system-monitoring features may require additional operating-system permissions.
-- The client and server require compatible network configuration to communicate successfully.
+This project illustrates why organizations should monitor unexpected keyboard hooks, suspicious outbound network connections and unauthorized collection of input data. Endpoint detection tools, application allowlisting, least-privilege access, network segmentation and appropriate outbound traffic controls can help reduce the associated risks.
 
-## Future Improvements
+A safer classroom variant can replace global keyboard capture with synthetic events or input entered explicitly into a dedicated demonstration window.
 
-- Add TLS encryption for client-server communication.
-- Implement client authentication and access controls.
-- Add structured logging and log rotation.
-- Introduce connection timeouts and robust reconnection handling.
-- Build a graphical dashboard for viewing monitoring data.
-- Add configurable alert thresholds for CPU, memory, and disk utilization.
+## Learning Outcomes
+
+- Python system programming and system-resource monitoring.
+- TCP client-server architecture and socket programming.
+- Concurrent programming using threads.
+- File handling and timestamped report generation.
+- Understanding spyware behavior, privacy risks and defensive countermeasures.
 
 ## Disclaimer
 
-This project is intended for educational purposes, authorized system monitoring, and controlled network-security laboratory exercises. Users are responsible for obtaining appropriate authorization and consent before running it or collecting information from other systems.
+This project is intended exclusively for educational purposes and authorized cybersecurity research. Do not use it to monitor another person's device, collect credentials, capture private communications or obtain input without explicit informed consent. Use isolated test systems and synthetic or non-sensitive data. The supplied implementation is not suitable for production monitoring or deployment.
